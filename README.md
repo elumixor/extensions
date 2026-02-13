@@ -23,81 +23,116 @@ Simply import the package to add the extensions to the prototypes:
 
 ```typescript
 import "@elumixor/extensions";
-
-// Array extensions
-const arr = [1, 2, 3, 4, 5];
-console.log(arr.first); // 1
-console.log(arr.last); // 5
-console.log(arr.sum); // 15
-console.log(arr.take(3)); // [1, 2, 3]
-
-// Set extensions
-const set = new Set([1, 2, 3]);
-console.log(set.first); // 1
-console.log(set.isEmpty); // false
-set.toggle(4); // adds 4
-set.toggle(4); // removes 4
-
-// String extensions
-console.log("hello".capitalize()); // "Hello"
 ```
 
-## Array Extensions
+## Array
 
 ### Accessors
-- `first` - Get/set first element
-- `second` - Get/set second element
-- `last` - Get/set last element
-- `isEmpty` - Check if array is empty
-- `nonEmpty` - Check if array is not empty
-- `get(index)` - Get element at index (supports negative indexes)
 
-### Math Operations
-- `sum` - Sum all elements
-- `prod` - Multiply all elements
-- `cumsum` - Cumulative sum
-- `add(other)` - Element-wise addition
-- `sub(other)` - Element-wise subtraction
-- `max` - Get maximum element
-- `min` - Get minimum element
-- `argmax` - Get index of maximum element
-- `argmin` - Get index of minimum element
+```typescript
+const arr = [1, 2, 3, 4, 5];
 
-### Manipulation
-- `remove(...elements)` - Remove elements from array
-- `removeAt(index)` - Remove element at index
-- `insertAt(element, index)` - Insert element at index
-- `set(index, value)` - Set element at index (supports negative indexes)
-- `clear()` - Clear array
-- `toggle(element)` - Add if not present, remove if present
-- `shuffle()` - Shuffle array in-place
+arr.first;           // 1
+arr.second;          // 2
+arr.last;            // 5
+
+arr.first = 10;      // [10, 2, 3, 4, 5]
+arr.last = 50;       // [10, 2, 3, 4, 50]
+
+arr.isEmpty;         // false
+arr.nonEmpty;        // true
+[].isEmpty;          // true
+```
+
+### Math
+
+```typescript
+[1, 2, 3, 4].sum;       // 10
+[1, 2, 3, 4].prod;      // 24
+[1, 2, 3, 4].cumsum;    // [1, 3, 6, 10]
+
+[1, 5, 3].max;          // 5
+[1, 5, 3].min;          // 1
+[1, 5, 3].argmax;       // 1
+[1, 5, 3].argmin;       // 0
+
+[1, 2, 3].add([4, 5, 6]);  // [5, 7, 9]
+[4, 5, 6].sub([1, 2, 3]);  // [3, 3, 3]
+```
 
 ### Slicing
-- `take(n)` - Take first n elements
-- `skip(n)` - Skip first n elements
-- `takeLast(n)` - Take last n elements
+
+```typescript
+[1, 2, 3, 4, 5].take(3);      // [1, 2, 3]
+[1, 2, 3, 4, 5].skip(2);      // [3, 4, 5]
+[1, 2, 3, 4, 5].takeLast(2);  // [4, 5]
+```
+
+### Manipulation (mutating)
+
+```typescript
+const arr = [1, 2, 3, 4, 5];
+
+arr.remove(3);           // arr is [1, 2, 4, 5]
+arr.removeAt(0);         // arr is [2, 4, 5]
+arr.insertAt(10, 1);     // arr is [2, 10, 4, 5]
+arr.clear();             // arr is []
+
+[1, 2, 3].toggle(4);    // [1, 2, 3, 4]
+[1, 2, 3].toggle(2);    // [1, 3]
+
+[1, 2, 3, 4].shuffle();  // e.g. [3, 1, 4, 2] (in-place)
+```
 
 ### Utilities
-- `count(element)` - Count occurrences of element
-- `unique(comparator?)` - Get unique elements
-- `binarySplit(predicate)` - Split into two arrays based on condition
-- `transposed` - Transpose 2D array
-- `pick()` - Pick random element
-- `pick(n)` - Pick n random elements with repetition
-- `pick(n, {repeat: false})` - Pick n random elements without repetition
-- `shuffled` - Generator of shuffled elements
-- `mapLazy(callback)` - Lazy map using generator
 
-## Set Extensions
+```typescript
+[1, 2, 2, 3, 3, 3].count(3);          // 3
+[1, 1, 2, 2, 3].unique();             // [1, 2, 3]
 
-- `first` - Get first element
-- `isEmpty` - Check if set is empty
-- `nonEmpty` - Check if set is not empty
-- `toggle(value)` - Add if not present, remove if present
+[1, 2, 3, 4].binarySplit(x => x > 2); // [[3, 4], [1, 2]]
 
-## String Extensions
+[1, 2, 3].pick();                      // random element
+[1, 2, 3].pick(5);                     // 5 random elements (with repetition)
+[1, 2, 3].pick(2, { repeat: false });  // 2 random elements (no repetition)
 
-- `capitalize()` - Capitalize first letter
+[1, 2, 3].shuffled;                    // generator yielding elements in random order
+[1, 2, 3].mapLazy(x => x * 2);        // generator yielding [2, 4, 6]
+```
+
+### Static Methods
+
+```typescript
+Array.range(5);       // [0, 1, 2, 3, 4]
+Array.range(2, 5);    // [2, 3, 4]
+```
+
+## Set
+
+```typescript
+const set = new Set([1, 2, 3]);
+
+set.first;       // 1
+set.isEmpty;     // false
+set.nonEmpty;    // true
+
+set.toggle(4);   // adds 4    → Set {1, 2, 3, 4}
+set.toggle(4);   // removes 4 → Set {1, 2, 3}
+```
+
+## String
+
+```typescript
+"hello".capitalize();                        // "Hello"
+"hello world".capitalize();                  // "Hello world"
+
+"Hello, {name}!".format({ name: "World" });  // "Hello, World!"
+"{a} + {b} = {c}".format({ a: 1, b: 2, c: 3 }); // "1 + 2 = 3"
+
+"hello-world".toCamelCase();                 // "HelloWorld"
+"foo_bar_baz".toCamelCase();                 // "FooBarBaz"
+"some text here".toCamelCase();              // "SomeTextHere"
+```
 
 ## License
 
